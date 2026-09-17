@@ -9,6 +9,9 @@
  * 1.13.0: funciona sem internet (registros ficam numa fila e são enviados depois), tela "Hoje" com o que foi
  * comido, ordem da lista (cardápio / cabem primeiro / mais comidos), resumo no glance, aviso em segundo plano
  * quando um lanche passa a caber, código para ver o histórico na web (servidor/meu.php) e textos em inglês.
+ *
+ * 1.14.0: o cardápio completo (100 lanches: nomes, grupos, porções, calorias e ícones) vem dentro do app.
+ * Abre pronto e com imagens mesmo sem internet; do site só é baixado o que mudar depois da versão.
  */
 import Toybox.ActivityMonitor;
 import Toybox.Application;
@@ -28,11 +31,17 @@ module Mimei {
     // endereço do SEU servidor (pasta servidor/). Troque antes de compilar.
     const URL = "https://seu-dominio.com/me-mimei/api.php";
     const SITE_HISTORICO = "seu-dominio.com/me-mimei/meu.php";
-    const VERSAO = "1.13.0";
+    const VERSAO = "1.14.0";
 
     function pedir(dados, cb) {
         dados["aparelho"] = System.getDeviceSettings().uniqueIdentifier; // sem conta: o relógio é identificado pelo aparelho
         dados["versao"] = VERSAO;
+        // dados do relógio (sem nada pessoal): modelo, idioma, firmware e fuso — usados no aviso de relógio novo
+        var ds = System.getDeviceSettings();
+        if ((ds has :partNumber) && ds.partNumber != null) { dados["modelo"] = ds.partNumber; }
+        if ((ds has :firmwareVersion) && ds.firmwareVersion != null) { dados["fw"] = ds.firmwareVersion[0] + "." + ds.firmwareVersion[1]; }
+        dados["idioma"] = WatchUi.loadResource(Rez.Strings.idiomaNome);
+        dados["fuso"] = System.getClockTime().timeZoneOffset;
         var fila = pendentes();
         if (fila.size() > 0) { dados["pendentes"] = fila; }
         Communications.makeWebRequest(URL, dados, {
@@ -80,6 +89,8 @@ var estado = "";
 var aguardando = false;
 var timerAtualiza = null;
 var contador = 0;
+var embCache = [];
+var embutidos = null;       // lanche id -> [índice do ícone, arquivo do ícone] do cardápio que vem no app
 
 /* ---------- data, calorias e fila (também usados no glance e no aviso em segundo plano) ---------- */
 (:background :glance)
@@ -155,6 +166,7 @@ function podeLocal(l) {
 
 function carregarGuardados() {
     var g = Application.Storage.getValue("lanches");
+    if (g == null) { g = cardapioEmbutido(); }
     if (g != null) { $.lanches = g; }
     var h = Application.Storage.getValue("hoje");
     var r = Application.Storage.getValue("resumo");
@@ -339,10 +351,56 @@ function recebido(code, data) {
     for (var i = 0; i < $.lanches.size(); i++) {
         var l = $.lanches[i];
         var chave = l["id"] + ":" + l["icone"];
-        if (l["icone"] != null && !$.icones.hasKey(chave)) { $.filaIcones.add(l); }
+        if (l["icone"] != null && !$.icones.hasKey(chave) && !iconeIgualAoEmbutido(l)) { $.filaIcones.add(l); }
     }
     baixarProximoIcone();
     WatchUi.requestUpdate();
+}
+
+/* cardápio que vem compilado no app (resources/json/cardapio.json) */
+function cardapioEmbutido() {
+    try {
+        var l = WatchUi.loadResource(Rez.JsonData.cardapio);
+        mapaEmbutidos(l);
+        return l;
+    } catch (e) { return null; }
+}
+
+function mapaEmbutidos(lista) {
+    $.embutidos = {};
+    for (var i = 0; i < lista.size(); i++) {
+        var e = lista[i];
+        if (e["r"] != null) { $.embutidos.put(e["id"], [e["r"], e["f"]]); }
+    }
+}
+
+/* ícone de dentro do app para o lanche (pelo id), carregado só quando aparece na tela */
+function iconeEmbutido(l) {
+    if (l == null || l["id"] == null) { return null; }
+    if ($.embutidos == null) { cardapioEmbutido(); }
+    if ($.embutidos == null) { return null; }
+    var e = $.embutidos.get(l["id"]);
+    if (e == null) { return null; }
+    var chave = "emb:" + l["id"];
+    var img = $.icones.get(chave);
+    if (img == null) {
+        var ids = [Rez.Drawables.l1, Rez.Drawables.l2, Rez.Drawables.l3, Rez.Drawables.l4, Rez.Drawables.l5, Rez.Drawables.l6, Rez.Drawables.l7, Rez.Drawables.l8, Rez.Drawables.l9, Rez.Drawables.l10, Rez.Drawables.l11, Rez.Drawables.l12, Rez.Drawables.l13, Rez.Drawables.l14, Rez.Drawables.l15, Rez.Drawables.l16, Rez.Drawables.l17, Rez.Drawables.l18, Rez.Drawables.l19, Rez.Drawables.l20, Rez.Drawables.l21, Rez.Drawables.l22, Rez.Drawables.l23, Rez.Drawables.l24, Rez.Drawables.l25, Rez.Drawables.l26, Rez.Drawables.l27, Rez.Drawables.l28, Rez.Drawables.l29, Rez.Drawables.l30, Rez.Drawables.l31, Rez.Drawables.l32, Rez.Drawables.l33, Rez.Drawables.l34, Rez.Drawables.l35, Rez.Drawables.l36, Rez.Drawables.l37, Rez.Drawables.l38, Rez.Drawables.l39, Rez.Drawables.l40, Rez.Drawables.l41, Rez.Drawables.l42, Rez.Drawables.l43, Rez.Drawables.l44, Rez.Drawables.l45, Rez.Drawables.l46, Rez.Drawables.l47, Rez.Drawables.l48, Rez.Drawables.l49, Rez.Drawables.l50, Rez.Drawables.l51, Rez.Drawables.l52, Rez.Drawables.l53, Rez.Drawables.l54, Rez.Drawables.l55, Rez.Drawables.l56, Rez.Drawables.l57, Rez.Drawables.l58, Rez.Drawables.l59, Rez.Drawables.l60, Rez.Drawables.l61, Rez.Drawables.l62, Rez.Drawables.l63, Rez.Drawables.l64, Rez.Drawables.l65, Rez.Drawables.l66, Rez.Drawables.l67, Rez.Drawables.l68, Rez.Drawables.l69, Rez.Drawables.l70, Rez.Drawables.l71, Rez.Drawables.l72, Rez.Drawables.l73, Rez.Drawables.l74, Rez.Drawables.l75, Rez.Drawables.l76, Rez.Drawables.l77, Rez.Drawables.l78, Rez.Drawables.l79, Rez.Drawables.l80, Rez.Drawables.l81, Rez.Drawables.l82, Rez.Drawables.l83, Rez.Drawables.l84, Rez.Drawables.l85, Rez.Drawables.l86, Rez.Drawables.l87, Rez.Drawables.l88, Rez.Drawables.l89, Rez.Drawables.l90, Rez.Drawables.l91, Rez.Drawables.l92, Rez.Drawables.l93, Rez.Drawables.l94, Rez.Drawables.l95, Rez.Drawables.l96, Rez.Drawables.l97, Rez.Drawables.l98, Rez.Drawables.l99, Rez.Drawables.l100];
+        try { img = WatchUi.loadResource(ids[e[0]]); } catch (x) { return null; }
+        $.icones.put(chave, img);
+        // guarda no máximo 6 ícones de dentro do app na memória (relógios antigos têm pouca RAM)
+        $.embCache.add(chave);
+        if ($.embCache.size() > 6) { $.icones.remove($.embCache[0]); $.embCache = $.embCache.slice(1, null); }
+    }
+    return img;
+}
+
+/* o ícone do site é o mesmo que já veio no app? (mesmo arquivo) — então não precisa baixar */
+function iconeIgualAoEmbutido(l) {
+    if (l["icone"] == null || l["id"] == null) { return false; }
+    if ($.embutidos == null) { cardapioEmbutido(); }
+    if ($.embutidos == null) { return false; }
+    var e = $.embutidos.get(l["id"]);
+    return e != null && e[1] != null && l["icone"].toString().find(e[1]) != null;
 }
 
 /* ícones um de cada vez (o relógio limita pedidos simultâneos) */
@@ -494,6 +552,7 @@ class MimeiView extends WatchUi.View {
                 if (precisa > (larg - t2) / 2 - 6) { t2 = (larg - 2 * precisa - 12).toNumber(); if (t2 < 16) { t2 = 16; } }
                 $.tamIcone = t2;
                 var img = $.icones.get(lIcone["id"] + ":" + lIcone["icone"]);
+                if (img == null) { img = iconeEmbutido(lIcone); }   // ícone de dentro do app (sem internet ou igual ao do site)
                 if (img != null) {
                     dc.drawBitmap(cx - img.getWidth() / 2, y + (tam - img.getHeight()) / 2, img);
                 } else {

@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="3">
-  <iq:application id="06a0c1e77bb841bb9cd5e25ab7aa679c" type="watch-app" name="@Strings.AppName" entry="MeMimeiApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.0.0" version="1.13.0">
+  <iq:application id="06a0c1e77bb841bb9cd5e25ab7aa679c" type="watch-app" name="@Strings.AppName" entry="MeMimeiApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.0.0" version="1.14.0">
     <iq:products>
       <iq:product id="approachs50"/>
       <iq:product id="approachs62"/>

@@ -1,5 +1,12 @@
 # Histórico de versões — ME MIMEI para Garmin
 
+## 1.14.0 — 17/09/2026
+- Cardápio completo dentro do app (`resources/json/cardapio.json` + 100 ícones em `resources/drawables/lanches/`): abre com imagens mesmo sem internet, inclusive na primeira vez.
+- Do servidor só é baixado o ícone que mudou depois da versão (compara o nome do arquivo).
+- No máximo 6 ícones embutidos ficam na memória ao mesmo tempo (relógios antigos têm pouca RAM).
+- O app envia modelo (`partNumber`), idioma, firmware e fuso — nada pessoal.
+- Pacote `.iq` para 260 aparelhos com ~67 MB.
+
 ## 1.13.0 — 17/09/2026
 - Funciona sem internet: os registros ficam numa fila no relógio e são enviados depois, com chave única (sem duplicar).
 - Tela **Hoje** com o que foi comido no dia, com opção de apagar qualquer item.

@@ -30,10 +30,11 @@ Este repositório tem o projeto completo e independente:
 
 </details>
 
-## ✨ Recursos (versão 1.13.0)
+## ✨ Recursos (versão 1.14.0)
 
 - **Quantos cabem:** as calorias ativas do dia viram "0,3x Coxinha", com ícones grandes para telas AMOLED.
 - **Sabores e quantidade:** itens agrupados (Tapiocas, Cuscuzes, Sucos…). Você escolhe o sabor e se comeu 1, meia ou 2 porções.
+- **Cardápio dentro do app:** os 100 lanches, com ícones, porções e calorias, já vêm no app. Ele abre pronto mesmo sem internet.
 - **Sem internet:** o registro fica numa fila no relógio e é enviado depois, sem duplicar.
 - **Tela Hoje:** mostra tudo o que foi comido no dia, e dá para apagar qualquer item.
 - **Ordem da lista:** cardápio, cabem primeiro ou mais comidos.
@@ -51,7 +52,7 @@ connectiq/
   manifest.xml          aparelhos, permissões e versão
   monkey.jungle
   source/               MeMimeiApp.mc (telas, fila offline, glance, aviso) e Sobre.mc
-  resources/            textos em português, ícone e configurações
+  resources/            textos em português, ícone, configurações, cardápio embutido (json/) e 100 ícones (drawables/lanches/)
   resources-eng/        textos em inglês
 servidor/
   api.php               API do relógio (POST JSON)
@@ -86,6 +87,7 @@ O `.htaccess` bloqueia o acesso a `config.php`, `lib.php` e `schema.sql`. Em Ngi
 
 1. Instale o [Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/) (testado com o 9.2.0) e os aparelhos pelo SDK Manager.
 2. Em `connectiq/source/MeMimeiApp.mc`, troque `Mimei.URL` e `Mimei.SITE_HISTORICO` pelo endereço do seu servidor.
+   O cardápio embutido (`resources/json/cardapio.json`) usa os mesmos `id` do `schema.sql`. Se você mudar o cardápio antes de compilar, gere o JSON e os ícones de novo.
 3. Para publicar como app seu, gere um novo `id` no `manifest.xml`, pelo Visual Studio Code: *Monkey C: Edit Application*.
 4. Gere uma chave de desenvolvedor (uma vez só). **Guarde bem:** toda atualização na loja precisa ser assinada com a mesma chave.
    ```bash
