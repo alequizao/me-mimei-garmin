@@ -5,7 +5,7 @@
 - Do servidor só é baixado o ícone que mudou depois da versão (compara o nome do arquivo).
 - No máximo 6 ícones embutidos ficam na memória ao mesmo tempo (relógios antigos têm pouca RAM).
 - O app envia modelo (`partNumber`), idioma, firmware e fuso — nada pessoal.
-- Pacote `.iq` para 260 aparelhos com ~67 MB.
+- Só relógios de pulso de tela redonda: 117 modelos (sem Edge, GPS portáteis nem telas quadradas ou semioctogonais). Pacote `.iq` com ~47 MB.
 
 ## 1.13.0 — 17/09/2026
 - Funciona sem internet: os registros ficam numa fila no relógio e são enviados depois, com chave única (sem duplicar).
