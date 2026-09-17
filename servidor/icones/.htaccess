@@ -1,0 +1,4 @@
+# só imagens nesta pasta: nada de PHP enviado pelo painel
+<FilesMatch "\.(php|phtml|phar)$">
+Require all denied
+</FilesMatch>

@@ -1,0 +1,10 @@
+# ME MIMEI para Garmin · Desenvolvido por Alequizao <alequizao.dev@gmail.com>
+Options -Indexes
+<FilesMatch "^(config|config\.example|lib)\.php$|\.(sql|md|bak)$">
+Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+<FilesMatch "\.png$">
+Header set Cache-Control "public, max-age=604800"
+</FilesMatch>
+</IfModule>

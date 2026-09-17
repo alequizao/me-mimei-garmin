@@ -1,0 +1,20 @@
+# segredos e chaves — nunca sobem
+servidor/config.php
+*.der
+*.pem
+developer_key*
+# gerados na compilação
+connectiq/bin/
+*.iq
+*.prg
+*.prg.debug.xml
+*-settings.json
+external-mir/
+internal-mir/
+gen/
+# diversos
+*.log
+*.bak*
+*.tar.gz
+*.tgz
+.DS_Store
