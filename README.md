@@ -6,7 +6,7 @@ O ME MIMEI é um app para relógios Garmin (Connect IQ). Ele transforma as calor
 
 Este repositório tem o projeto completo e independente:
 
-- **`connectiq/`**: o app do relógio, em Monkey C, para 260 modelos Garmin.
+- **`connectiq/`**: o app do relógio, em Monkey C, para 117 relógios de pulso Garmin de tela redonda.
 - **`servidor/`**: um servidor próprio e leve em PHP + MySQL, com a API do relógio, o painel do cardápio e a página "Meu histórico".
 
 ![Banner](docs/img/banner.png)
